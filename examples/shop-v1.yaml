@@ -1,0 +1,151 @@
+openapi: 3.0.3
+info:
+  title: Shop API
+  version: 1.4.0
+  description: |
+    Example shop API used by the ContractSeeker Quick start.
+    This YAML file describes the same contract as shop-v1.json.
+servers:
+  - url: https://api.shop.example.com/v1
+  - url: https://staging.shop.example.com/v1
+security:
+  - apiKey: []
+paths:
+  /products:
+    get:
+      operationId: listProducts
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [books, games, music]
+      responses:
+        '200':
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+  /products/{id}:
+    get:
+      operationId: getProduct
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: One product
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteProduct
+      security:
+        - oauth2: [products:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Product deleted
+  /orders:
+    post:
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreate'
+      responses:
+        '201':
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      name: X-API-Key
+      in: header
+    oauth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.shop.example.com/token
+          scopes:
+            products:write: Create and delete products
+  schemas:
+    Product:
+      type: object
+      required: [id, name, price, sku]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        price:
+          type: integer
+          description: Price in whole dollars
+        sku:
+          type: string
+        category:
+          type: string
+          enum: [books, games, music]
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+    OrderCreate:
+      type: object
+      required: [product_id, quantity]
+      properties:
+        product_id:
+          type: integer
+        quantity:
+          type: number
+        note:
+          type: string
+        channel:
+          type: string
+          enum: [web, mobile, partner]
+    Order:
+      type: object
+      required: [id, status, total]
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+          enum: [pending, shipped, delivered]
+        total:
+          type: number
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: integer
+        message:
+          type: string

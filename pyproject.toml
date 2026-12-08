@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "contractseeker"
+version = "1.0.0"
+description = "OpenAPI 3.x breaking-change detector: diff two API contracts and catch what breaks existing clients"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "CyberBoy50" }]
+keywords = ["openapi", "api", "breaking-changes", "contract-testing", "ci", "semver"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Testing",
+]
+
+[project.scripts]
+contractseeker = "contractseeker.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/CyberBoy50/ContractSeeker"
+Repository = "https://github.com/CyberBoy50/ContractSeeker"
+
+[tool.setuptools.packages.find]
+include = ["contractseeker*"]
